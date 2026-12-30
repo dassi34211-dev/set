@@ -1,3 +1,6 @@
+// תמונות ששמורות עם סיומת באותיות קטנות (בשרת יש הבדל בין PNG ל-png)
+const LOWERCASE_PNG = [16, 20, 30, 33, 36, 61, 65];
+
 const SetGame = {
     // משתנים גלובליים
     usedCards: [],
@@ -57,7 +60,7 @@ const SetGame = {
         button.classList.add('cardButton');
 
         const img = document.createElement('img');
-        img.src = `images/${cardNumber}.PNG`;
+        img.src = `images/${cardNumber}.${LOWERCASE_PNG.includes(cardNumber) ? 'png' : 'PNG'}`;
         button.appendChild(img);
         button.setAttribute('data-img', cardNumber);
 
@@ -66,7 +69,6 @@ const SetGame = {
         // אירוע לחיצה על קלף
         button.addEventListener('click', () => {
             this.handleCardSelection(button);
-            button.classList.toggle('selected');
         });
     },
 
@@ -81,6 +83,7 @@ const SetGame = {
         } else {
             this.selectedCards.push(num);
             this.selectedButtons.push(button.id);
+            button.classList.add('selected');
         }
 
         if (this.selectedCards.length === 3) {
@@ -151,7 +154,8 @@ const SetGame = {
 
         // התחלה מחדש עם מקש "r"
         window.addEventListener('keydown', (event) => {
-            if(event.key === "r") document.getElementById('btnRestart').click();
+            const btnRestart = document.getElementById('btnRestart');
+            if(event.key === "r" && btnRestart) btnRestart.click();
         });
 
         // התחלת המשחק דרך טופס
@@ -161,8 +165,6 @@ const SetGame = {
             this.playerName = document.getElementById('inputPlayerName').value.trim();
 
             if (this.playerName) {
-                this.addPlayer(this.playerName, this.score);
-                this.savePlayersToLocalStorage();
                 this.drawCardsRandomly(16);
                 document.querySelector("#pageStart").style.display = 'none';
                 document.querySelector("#btnAddCard").style.display = 'block';
@@ -224,6 +226,9 @@ const SetGame = {
     },
 
     endGame() {
+        // שמירת הניקוד הסופי של המשחק
+        this.addPlayer(this.playerName, this.score);
+        this.savePlayersToLocalStorage();
         this.showMessage("סיימת את המשחק! כל הכבוד!");
         document.querySelector("#allCards").style.display = 'none';
         document.querySelector("#btnAddCard").style.display = 'none';
